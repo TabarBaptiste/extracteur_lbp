@@ -1,6 +1,6 @@
-# Extracteur de Relevés – La Banque Postale
+# Extracteur de Relevés – La Banque Postale & Sumeria
 
-Application web permettant d'extraire automatiquement les opérations bancaires à partir des **relevés PDF de La Banque Postale**, et d'exporter les données en **JSON, CSV ou XLSX**.
+Application web permettant d'extraire automatiquement les opérations bancaires à partir des **relevés PDF de La Banque Postale** et des **relevés CSV de Sumeria** (ex-Lydia), et d'exporter les données en **JSON, CSV ou XLSX**.
 
 > **Aucune installation requise.** L'outil fonctionne directement dans le navigateur, sans serveur ni dépendance système.
 
@@ -33,6 +33,7 @@ Cette application résout ce problème en analysant le PDF **directement dans le
   - Situation des comptes
   - Compte Courant Postal (ancien solde, opérations, totaux, nouveau solde)
   - Livrets d'épargne (Livret A, Livret Jeune Swing, Livret d'Épargne Populaire)
+  - Relevés mensuels **Sumeria** (CSV) : un compte par fichier (ex. « Perso » ou « Épargne court terme »), ancien et nouveau format
 - **Contrôle de cohérence** : vérification automatique que les soldes et totaux sont cohérents
 - **Exports** :
   - **Par relevé** : chaque relevé peut être exporté individuellement en JSON, CSV ou XLSX
@@ -68,7 +69,7 @@ Avantages de cette architecture :
 ## Utilisation
 
 1. Ouvrez l'application dans votre navigateur
-2. Glissez-déposez (ou sélectionnez) un **ou plusieurs relevés PDF de La Banque Postale**
+2. Glissez-déposez (ou sélectionnez) un **ou plusieurs relevés** : PDF de La Banque Postale et/ou CSV de Sumeria, mélangés si besoin
 3. Les opérations de chaque relevé sont extraites et affichées dans des cartes dépliables
 4. Téléchargez le résultat :
    - relevé par relevé, ou
@@ -88,7 +89,13 @@ Les éléments reconnus :
 - Sections "Comptes d'Épargne" (Livret A, Livret Jeune Swing, Livret d'Épargne Populaire)
 - Format des montants avec séparateur de milliers et virgule décimale
 
-> **Attention** : le parser est spécifique à la mise en page des relevés La Banque Postale. Il ne fonctionnera pas avec d'autres banques ou d'autres formats de relevés.
+Pour **Sumeria**, le CSV mensuel exporté depuis l'application est lu tel quel :
+- En-tête (nom du compte, période, soldes de début et de fin)
+- Ancien format (`Date, Libellé, Débit, Crédit, Solde`) et nouveau format (date de valeur, date d'opération, description multiligne)
+- Les lignes « Réf. externe / Réf. interne » sont retirées du libellé
+- Un compte dont le nom contient « épargne » est classé dans les comptes d'épargne, les autres comme compte courant
+
+> **Attention** : les parsers sont spécifiques aux relevés La Banque Postale (PDF) et Sumeria (CSV). Ils ne fonctionneront pas avec d'autres banques ou d'autres formats de relevés.
 
 ---
 

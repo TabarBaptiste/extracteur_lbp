@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { parsePdfFile, type ParsedStatement } from "@/lib/lbp-parser";
+import { parseSumeriaFile } from "@/lib/sumeria-parser";
 
 export type FileStatus = "loading" | "success" | "error";
 
@@ -31,10 +32,15 @@ export function useParser() {
       const id = entries[i].id;
       void (async () => {
         try {
-          if (!file.name.toLowerCase().endsWith(".pdf")) {
-            throw new Error("Seuls les fichiers PDF sont acceptés.");
+          const name = file.name.toLowerCase();
+          let data: ParsedStatement;
+          if (name.endsWith(".pdf")) data = await parsePdfFile(file);
+          else if (name.endsWith(".csv")) data = await parseSumeriaFile(file);
+          else {
+            throw new Error(
+              "Seuls les relevés PDF (La Banque Postale) ou CSV (Sumeria) sont acceptés.",
+            );
           }
-          const data = await parsePdfFile(file);
           setFiles((prev) =>
             prev.map((e) => (e.id === id ? { ...e, status: "success", data } : e)),
           );

@@ -59,10 +59,11 @@ export function DropZone({ onFiles, disabled, compact }: Props) {
               )}
             </div>
             <h2 className="font-display text-2xl sm:text-3xl text-foreground mb-2">
-              {disabled ? "Analyse en cours…" : "Déposez vos relevés LBP"}
+              {disabled ? "Analyse en cours…" : "Déposez vos relevés"}
             </h2>
             <p className="text-sm text-muted-foreground mb-6 max-w-md">
-              Glissez-déposez un ou plusieurs PDF de La Banque Postale, ou cliquez pour parcourir.
+              Glissez-déposez un ou plusieurs relevés PDF de La Banque Postale ou CSV de Sumeria, ou
+              cliquez pour parcourir.
             </p>
             <button
               type="button"
@@ -80,7 +81,7 @@ export function DropZone({ onFiles, disabled, compact }: Props) {
         <input
           ref={inputRef}
           type="file"
-          accept="application/pdf,.pdf"
+          accept="application/pdf,.pdf,text/csv,.csv"
           multiple
           className="hidden"
           onChange={(e) => {

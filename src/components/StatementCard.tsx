@@ -1,8 +1,16 @@
 import { useState } from "react";
 import { ChevronDown, Loader2, AlertTriangle, X, FileText } from "lucide-react";
 import type { ParsedFile } from "@/hooks/use-parser";
+import type { ParsedStatement } from "@/lib/lbp-parser";
 import { CoherenceAlert } from "./CoherenceAlert";
 import { ParseResult } from "./ParseResult";
+
+/** « Relevé n°12 » pour LBP ; « Relevé Sumeria · Perso » pour un relevé sans numéro. */
+function titre(data: ParsedStatement): string {
+  if (data.releve.numero) return `Relevé n°${data.releve.numero}`;
+  const compte = data.compte_courant?.type ?? data.comptes_epargne[0]?.type;
+  return compte ? `Relevé ${data.banque} · ${compte}` : `Relevé ${data.banque}`;
+}
 
 export function StatementCard({
   file,
@@ -38,16 +46,13 @@ export function StatementCard({
               strokeWidth={1.75}
             />
           ) : (
-            <AlertTriangle
-              className="h-5 w-5 flex-shrink-0 text-brand-deep"
-              strokeWidth={1.75}
-            />
+            <AlertTriangle className="h-5 w-5 flex-shrink-0 text-brand-deep" strokeWidth={1.75} />
           )}
 
           <div className="min-w-0">
             <h3 className="font-display text-xl text-foreground truncate">
               {success && file.data
-                ? `Relevé ${file.data.releve.numero ? `n°${file.data.releve.numero}` : ""}`.trim()
+                ? titre(file.data)
                 : file.status === "loading"
                   ? "Analyse en cours…"
                   : "Échec de l'analyse"}
@@ -57,6 +62,11 @@ export function StatementCard({
               <span className="truncate">{file.fileName}</span>
               {success && file.data?.releve.date_edition && (
                 <span className="hidden sm:inline">· édité le {file.data.releve.date_edition}</span>
+              )}
+              {success && file.data?.releve.periode && (
+                <span className="hidden sm:inline">
+                  · du {file.data.releve.periode.debut} au {file.data.releve.periode.fin}
+                </span>
               )}
             </p>
           </div>

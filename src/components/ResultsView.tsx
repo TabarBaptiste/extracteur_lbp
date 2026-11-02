@@ -54,13 +54,16 @@ export function ResultsView({
     .filter((f) => f.status === "success" && f.data)
     .map((f) => f.data as ParsedStatement);
   const loadingCount = files.filter((f) => f.status === "loading").length;
+  const banques = [...new Set(succeeded.map((s) => s.banque))];
 
   return (
     <div className="space-y-8">
       {/* Barre de contrôle */}
       <header className="card-tt p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="label-caps text-brand-deep mb-1">La Banque Postale</p>
+          <p className="label-caps text-brand-deep mb-1">
+            {banques.length ? banques.join(" · ") : "Relevés"}
+          </p>
           <h1 className="font-display text-2xl sm:text-3xl text-foreground">
             {succeeded.length} relevé{succeeded.length > 1 ? "s" : ""} analysé
             {succeeded.length > 1 ? "s" : ""}

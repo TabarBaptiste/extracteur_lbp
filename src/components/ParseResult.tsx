@@ -44,7 +44,7 @@ export function ParseResult({ data, index = 0 }: { data: ParsedStatement; index?
       {cc && (
         <section>
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-            <h2 className="text-2xl">Compte Courant Postal</h2>
+            <h2 className="text-2xl">{cc.type}</h2>
             <p className="text-xs text-muted-foreground">
               {cc.operations.length} opération{cc.operations.length > 1 ? "s" : ""}
             </p>

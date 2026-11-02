@@ -14,15 +14,36 @@ interface Row {
   annee: string;
 }
 
-function deriveMoisAnnee(dateEdition?: string): { mois: string; annee: string } {
-  if (!dateEdition) return { mois: "", annee: "" };
-  const parts = dateEdition.split(/\s+/);
+const MOIS = [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
+];
+
+/** Month/year from the LBP edition date ("31 juillet 2026") or the Sumeria period end ("31/07/2026"). */
+function deriveMoisAnnee(data: ParsedStatement): { mois: string; annee: string } {
+  const fin = data.releve.periode?.fin;
+  if (fin) {
+    const [, mm, yyyy] = fin.split("/");
+    return { mois: MOIS[parseInt(mm, 10) - 1] ?? "", annee: yyyy ?? "" };
+  }
+  if (!data.releve.date_edition) return { mois: "", annee: "" };
+  const parts = data.releve.date_edition.split(/\s+/);
   return { mois: parts[1] ?? "", annee: parts[2] ?? "" };
 }
 
-/** Base file name for a statement, derived from its source PDF or relevé number. */
+/** Base file name for a statement, derived from its source file or relevé number. */
 export function baseName(data: ParsedStatement, index = 0): string {
-  if (data._fichier_source) return data._fichier_source.replace(/\.pdf$/i, "");
+  if (data._fichier_source) return data._fichier_source.replace(/\.(pdf|csv)$/i, "");
   if (data.releve.numero != null) return `releve_${data.releve.numero}`;
   return `releve_lbp_${index + 1}`;
 }
@@ -59,7 +80,7 @@ function rowsFor(
 }
 
 function buildAllRows(data: ParsedStatement, index = 0): Row[] {
-  const { mois, annee } = deriveMoisAnnee(data.releve.date_edition);
+  const { mois, annee } = deriveMoisAnnee(data);
   const source = baseName(data, index);
   const rows: Row[] = [];
   if (data.compte_courant) {
@@ -281,6 +302,12 @@ async function buildWorkbookBuffer(items: ParsedStatement[]): Promise<ArrayBuffe
     ws2.addRow({ k: "Banque", v: data.banque });
     if (data.releve.numero != null) ws2.addRow({ k: "Relevé n°", v: data.releve.numero });
     if (data.releve.date_edition) ws2.addRow({ k: "Date d'édition", v: data.releve.date_edition });
+    if (data.releve.periode) {
+      ws2.addRow({
+        k: "Période",
+        v: `du ${data.releve.periode.debut} au ${data.releve.periode.fin}`,
+      });
+    }
     if (data.situation.date) ws2.addRow({ k: "Situation au", v: data.situation.date });
 
     ws2.addRow({});
@@ -293,7 +320,7 @@ async function buildWorkbookBuffer(items: ParsedStatement[]): Promise<ArrayBuffe
     const cc = data.compte_courant;
     if (cc) {
       ws2.addRow({});
-      ws2.addRow({ k: "— Compte Courant Postal —", v: "" }).font = { bold: true };
+      ws2.addRow({ k: `— ${cc.type} —`, v: "" }).font = { bold: true };
       if (cc.ancien_solde) {
         const r = ws2.addRow({
           k: `Ancien solde (${cc.ancien_solde.date})`,

@@ -34,7 +34,8 @@ export interface Solde {
 }
 
 export interface CompteCourant {
-  type: "Compte Courant Postal";
+  /** "Compte Courant Postal" for LBP, the account name (e.g. "Perso") for Sumeria. */
+  type: string;
   ancien_solde: Solde | null;
   operations: Operation[];
   total_debit: number | null;
@@ -62,6 +63,8 @@ export interface Situation {
 export interface Releve {
   numero?: number;
   date_edition?: string;
+  /** Statement period (dd/mm/yyyy), when the source gives it (Sumeria). */
+  periode?: { debut: string; fin: string };
 }
 
 export interface Coherence {
